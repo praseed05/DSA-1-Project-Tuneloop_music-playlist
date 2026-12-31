@@ -1,69 +1,18 @@
-import java.util.Scanner;
-
-public class TuneLoop {
-
-    public static void main(String[] args) {
-
-        Scanner sc = new Scanner(System.in);
-
-        // Song database
-        String[] songs = {
-            "Perfect", "Night Changes", "Calm Waves",
-            "Thunder", "Believer", "On Top",
-            "Memories", "Let Me Down Slowly",
-            "Dreams", "Ocean Eyes", "Sunrise", "Sky High"
-        };
-
-        String[] moods = {
-            "Calm", "Calm", "Calm",
-            "Energetic", "Energetic", "Energetic",
-            "Sad", "Sad", "Happy",
-            "Sad", "Happy", "Energetic"
-        };
-
-        String[] genres = {
-            "Pop", "Pop", "Lo-fi",
-            "Rock", "Rock", "Pop",
-            "Pop", "Pop", "Classical",  
-            "Pop", "Classical", "Rock"
-        };
-
-        System.out.println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-        System.out.println("       TUNELOOP MUSIC ENGINE           ");
-        System.out.println("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-
-        System.out.println("\nSelect your mood:");
-        System.out.println("1. Calm");
-        System.out.println("2. Energetic");
-        System.out.println("3. Sad");
-        System.out.println("4. Happy");
-
-        System.out.print("Enter your choice: ");
-        int choice = sc.nextInt();
-
-        String mood;
-
-        switch (choice) {
-            case 1: mood = "Calm"; break;
-            case 2: mood = "Energetic"; break;
-            case 3: mood = "Sad"; break;
-            case 4: mood = "Happy"; break;
-            default:
-                System.out.println("Invalid mood choice!");
-                sc.close();
-                return;
-        }
 
 import java.util.Scanner;
+import java.util.Arrays;
+import java.util.Comparator;
 
-// SONG CLASS
+// CO3: USER-DEFINED CLASS
 class Song {
+
     String title;
     String artist;
     String genre;
     String mood;
     int duration;
 
+    // CO3: CONSTRUCTOR
     Song(String title, String artist, String genre,
          String mood, int duration) {
 
@@ -120,6 +69,18 @@ public class MusicPlaylistEngine {
                  "Hip-Hop", "Happy", 3)
     };
 
+    // CO4: SORTED ARRAY FOR BINARY SEARCH
+    static Song[] sortedSongs = songs.clone();
+
+    static {
+        Arrays.sort(sortedSongs,
+            Comparator.comparing(
+                (Song song) -> song.title,
+                String.CASE_INSENSITIVE_ORDER
+            )
+        );
+    }
+
     // MAIN METHOD
     public static void main(String[] args) {
 
@@ -131,7 +92,8 @@ public class MusicPlaylistEngine {
 
             System.out.println("\n1. View All Songs");
             System.out.println("2. Generate Playlist");
-            System.out.println("3. Exit");
+            System.out.println("3. Search Song (Binary Search)");
+            System.out.println("4. Exit");
 
             System.out.print("\nEnter your choice: ");
 
@@ -149,9 +111,14 @@ public class MusicPlaylistEngine {
                     break;
 
                 case 3:
+                    searchSongByTitle();
+                    break;
+
+                case 4:
                     System.out.println(
                         "Thank you for using Music Playlist Engine!"
                     );
+                    sc.close();
                     return;
 
                 default:
@@ -176,17 +143,21 @@ public class MusicPlaylistEngine {
         }
     }
 
-    // CO3 + CO1: SONG FILTERING
+    // CO1 + CO3: SONG FILTERING
     static void generatePlaylist() {
 
         System.out.println("\nSelect Your Mood:");
-        System.out.println("Happy / Sad / Calm / Energetic / Romantic / Any");
+        System.out.println(
+            "Happy / Sad / Calm / Energetic / Romantic / Any"
+        );
 
         System.out.print("Enter mood: ");
         String selectedMood = sc.nextLine();
 
         System.out.println("\nSelect Your Genre:");
-        System.out.println("Pop / Rock / Classical / Hip-Hop / Any");
+        System.out.println(
+            "Pop / Rock / Classical / Hip-Hop / Any"
+        );
 
         System.out.print("Enter genre: ");
         String selectedGenre = sc.nextLine();
@@ -278,53 +249,60 @@ public class MusicPlaylistEngine {
             + prefix[count] + " minutes"
         );
     }
-}
 
-        System.out.println("\nSelect your genre:");
-        System.out.println("1. Pop");
-        System.out.println("2. Rock");
-        System.out.println("3. Lo-fi");
-        System.out.println("4. Classical");
+    // CO4: BINARY SEARCH
+    static void searchSongByTitle() {
 
-        System.out.print("Enter your choice: ");
-        int genreChoice = sc.nextInt();
+        System.out.print("\nEnter song title to search: ");
+        String target = sc.nextLine();
 
-        String genre;
+        int low = 0;
+        int high = sortedSongs.length - 1;
 
-        switch (genreChoice) {
-            case 1: genre = "Pop"; break;
-            case 2: genre = "Rock"; break;
-            case 3: genre = "Lo-fi"; break;
-            case 4: genre = "Classical"; break;
-            default:
-                System.out.println("Invalid genre choice!");
-                sc.close();
+        while (low <= high) {
+
+            int mid = low + (high - low) / 2;
+
+            int result = sortedSongs[mid].title
+                         .compareToIgnoreCase(target);
+
+            if (result == 0) {
+
+                System.out.println("\nSONG FOUND!");
+
+                System.out.println(
+                    "Title: " + sortedSongs[mid].title
+                );
+
+                System.out.println(
+                    "Artist: " + sortedSongs[mid].artist
+                );
+
+                System.out.println(
+                    "Genre: " + sortedSongs[mid].genre
+                );
+
+                System.out.println(
+                    "Mood: " + sortedSongs[mid].mood
+                );
+
+                System.out.println(
+                    "Duration: " + sortedSongs[mid].duration
+                    + " minutes"
+                );
+
                 return;
-        }
 
-        System.out.println("\nGenerating your playlist...");
-        System.out.println("\nYour Personalized Playlist:");
+            } else if (result < 0) {
 
-        int count = 0;
+                low = mid + 1;
 
-        for (int i = 0; i < songs.length; i++) {
+            } else {
 
-            if (moods[i].equals(mood) &&
-                genres[i].equals(genre)) {
-
-                System.out.println((count + 1) + ". " + songs[i]);
-                count++;
+                high = mid - 1;
             }
         }
 
-        if (count == 0) {
-            System.out.println("No exact matches found!");
-            System.out.println("Try selecting another mood or genre.");
-        }
-
-        System.out.println("\nTotal songs found: " + count);
-        System.out.println("Thank you for using TuneLoop!");
-
-        sc.close();
+        System.out.println("Song not found!");
     }
 }
